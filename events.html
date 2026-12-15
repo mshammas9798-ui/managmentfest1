@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EVENTS — VISE VERSE27 | MANAGMENT FEST</title>
+  <meta
+    name="description"
+    content="Explore all 9 official events of VISE VERSE27 MANAGMENT FEST."
+  />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Hidden SVG Filter Bank for Liquid Glass Caustics -->
+  <svg class="svg-defs" aria-hidden="true" width="0" height="0">
+    <defs>
+      <filter id="liquid-caustic" x="-20%" y="-20%" width="140%" height="140%">
+        <feTurbulence
+          type="fractalNoise"
+          baseFrequency="0.012 0.018"
+          numOctaves="3"
+          seed="7"
+          result="noise"
+        >
+          <animate
+            attributeName="baseFrequency"
+            dur="18s"
+            values="0.012 0.018;0.017 0.013;0.012 0.018"
+            repeatCount="indefinite"
+          />
+        </feTurbulence>
+        <feDisplacementMap
+          in="SourceGraphic"
+          in2="noise"
+          scale="18"
+          xChannelSelector="R"
+          yChannelSelector="G"
+        />
+      </filter>
+    </defs>
+  </svg>
+
+  <!-- Liquid Ambient Backdrop Layer -->
+  <div class="liquid-backdrop" aria-hidden="true">
+    <div class="liquid-orb orb-emerald"></div>
+    <div class="liquid-orb orb-pine"></div>
+    <div class="liquid-orb orb-steel"></div>
+    <div class="liquid-orb orb-chartreuse"></div>
+    <div class="liquid-orb orb-umber"></div>
+    <div class="arcane-grid"></div>
+    <div id="flame-underlay" class="flame-underlay"></div>
+  </div>
+
+  <!-- Smooth Liquid-Flame Aura Orb Canvas -->
+  <canvas id="flame-orb-canvas" class="flame-orb-canvas" aria-hidden="true"></canvas>
+
+  <main class="subpage-shell section-wrap">
+    <div class="subpage-top-row">
+      <a href="index.html?skipIntro=1" class="cta-btn cta-glass back-pill" data-flame-boost>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M19 12H5M12 19l-7-7 7-7" />
+        </svg>
+        <span>Back to Home</span>
+      </a>
+      <span class="mono-tag">VISE VERSE27 &bull; JANUARY 14 2027</span>
+    </div>
+
+    <header class="page-center-head">
+      <span class="eyebrow liquid-glass liquid-pill" data-flame-boost>
+        <span class="pulse-spark" aria-hidden="true"></span>
+        <span>MANAGMENT FEST &bull; 09 OFFICIAL COMPETITIONS</span>
+      </span>
+      <h1 class="subpage-title">
+        <span class="title-silver">Select Your</span>
+        <span class="title-accent">Arena</span>
+      </h1>
+      <p class="subpage-lead">
+        Choose an event below to inspect full challenge details and submit your registration.
+      </p>
+    </header>
+
+    <section aria-label="Official Events List">
+      <div id="event-buttons-grid" class="event-buttons-grid">
+        <!-- Populated from js/data.js -->
+      </div>
+    </section>
+  </main>
+
+  <script defer src="js/data.js"></script>
+  <script defer src="js/flame.js"></script>
+  <script defer src="js/events.js"></script>
+</body>
+</html>

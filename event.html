@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EVENT DETAILS — VISE VERSE27</title>
+  <meta
+    name="description"
+    content="Official event details and applicant registration for VISE VERSE27 MANAGMENT FEST."
+  />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Hidden SVG Filter Bank for Liquid Glass Caustics -->
+  <svg class="svg-defs" aria-hidden="true" width="0" height="0">
+    <defs>
+      <filter id="liquid-caustic" x="-20%" y="-20%" width="140%" height="140%">
+        <feTurbulence
+          type="fractalNoise"
+          baseFrequency="0.012 0.018"
+          numOctaves="3"
+          seed="7"
+          result="noise"
+        >
+          <animate
+            attributeName="baseFrequency"
+            dur="18s"
+            values="0.012 0.018;0.017 0.013;0.012 0.018"
+            repeatCount="indefinite"
+          />
+        </feTurbulence>
+        <feDisplacementMap
+          in="SourceGraphic"
+          in2="noise"
+          scale="18"
+          xChannelSelector="R"
+          yChannelSelector="G"
+        />
+      </filter>
+    </defs>
+  </svg>
+
+  <!-- Liquid Ambient Backdrop Layer -->
+  <div class="liquid-backdrop" aria-hidden="true">
+    <div class="liquid-orb orb-emerald"></div>
+    <div class="liquid-orb orb-pine"></div>
+    <div class="liquid-orb orb-steel"></div>
+    <div class="liquid-orb orb-chartreuse"></div>
+    <div class="liquid-orb orb-umber"></div>
+    <div class="arcane-grid"></div>
+    <div id="flame-underlay" class="flame-underlay"></div>
+  </div>
+
+  <!-- Smooth Liquid-Flame Aura Orb Canvas -->
+  <canvas id="flame-orb-canvas" class="flame-orb-canvas" aria-hidden="true"></canvas>
+
+  <main class="subpage-shell detail-shell section-wrap">
+    <div class="subpage-top-row">
+      <a href="events.html" class="cta-btn cta-glass back-pill" data-flame-boost>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M19 12H5M12 19l-7-7 7-7" />
+        </svg>
+        <span>Back to Events</span>
+      </a>
+      <span class="mono-tag" id="detail-badge">EVENT DOSSIER</span>
+    </div>
+
+    <!-- Centered Top Title of the Event -->
+    <header class="detail-header">
+      <span class="eyebrow liquid-glass liquid-pill" data-flame-boost>
+        <span class="pulse-spark" aria-hidden="true"></span>
+        <span id="detail-category">VISE VERSE27 &bull; OFFICIAL EVENT</span>
+      </span>
+      <h1 id="detail-title" class="detail-title">
+        <span class="title-silver">BEST MANAGER</span>
+      </h1>
+      <div class="detail-meta-strip">
+        <span class="meta-chip liquid-glass" id="detail-team">Format: Individual</span>
+        <span class="meta-chip liquid-glass" id="detail-tag">Solo Executive Crucible</span>
+      </div>
+    </header>
+
+    <!-- Particular Description Below Title -->
+    <section class="detail-body-wrap">
+      <article class="detail-card liquid-glass" data-flame-boost>
+        <span class="mono-tag">EVENT DESCRIPTION &amp; ROUNDS</span>
+        <p id="detail-description" class="detail-description"></p>
+        <ul id="detail-highlights" class="detail-highlights"></ul>
+      </article>
+
+      <!-- REGISTER Button Underneath the Description -->
+      <div class="detail-register-wrap">
+        <button
+          type="button"
+          id="open-event-register"
+          class="cta-btn cta-primary cta-lg register-hero-btn"
+          data-flame-boost
+        >
+          <span>REGISTER</span>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M5 12h14M13 5l7 7-7 7" />
+          </svg>
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- APPLICANT REGISTRATION POP-UP MODAL -->
+  <div id="register-modal" class="modal-backdrop" hidden aria-hidden="true">
+    <div class="modal-panel liquid-glass" role="dialog" aria-modal="true" aria-labelledby="reg-title">
+      <button type="button" class="modal-close" id="close-register" aria-label="Close Registration">&times;</button>
+
+      <div id="register-form-wrap">
+        <span class="mono-tag" id="reg-event-kicker">APPLICANT REGISTRATION</span>
+        <h2 id="reg-title" class="modal-title">Register for <span id="reg-event-name">Event</span></h2>
+        <p class="modal-sub">Enter applicant details below to confirm your entry.</p>
+
+        <form id="register-form" class="reg-form" novalidate>
+          <label>
+            <span>NAME</span>
+            <input type="text" name="name" placeholder="Enter your full name" required />
+          </label>
+
+          <label>
+            <span>MOBILE NUMBER (MOB NO.)</span>
+            <input
+              type="tel"
+              name="mobile"
+              inputmode="numeric"
+              placeholder="e.g. 9876543210"
+              required
+            />
+          </label>
+
+          <div class="form-row">
+            <label>
+              <span>DEPARTMENT</span>
+              <input
+                type="text"
+                name="department"
+                placeholder="e.g. BBA / Management Studies"
+                required
+              />
+            </label>
+
+            <label>
+              <span>YEAR</span>
+              <select name="year" required>
+                <option value="" disabled selected>Select Year</option>
+                <option value="1st Year">1st Year</option>
+                <option value="2nd Year">2nd Year</option>
+                <option value="3rd Year">3rd Year</option>
+                <option value="PG / Final Year">PG / Final Year</option>
+              </select>
+            </label>
+          </div>
+
+          <button type="submit" class="cta-btn cta-primary full-w cta-lg" data-flame-boost>
+            SUBMIT REGISTRATION
+          </button>
+        </form>
+      </div>
+
+      <div id="register-success" class="reg-success" hidden>
+        <div class="success-seal">&#10022;</div>
+        <h3>Registration Confirmed</h3>
+        <p id="reg-confirm-msg"></p>
+        <div class="ticket-code" id="reg-ticket-id">VV27-8412</div>
+        <button type="button" id="done-register" class="cta-btn cta-glass" data-flame-boost>
+          Done
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast liquid-glass" role="status" aria-live="polite" hidden></div>
+
+  <script defer src="js/data.js"></script>
+  <script defer src="js/flame.js"></script>
+  <script defer src="js/event-detail.js"></script>
+</body>
+</html>
