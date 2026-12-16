@@ -19,36 +19,6 @@
 </head>
 
 <body>
-  <!-- Hidden SVG Filter Bank for Liquid Glass Caustics & Distortion -->
-  <svg class="svg-defs" aria-hidden="true" width="0" height="0">
-    <defs>
-      <filter id="liquid-caustic" x="-20%" y="-20%" width="140%" height="140%">
-        <feTurbulence type="fractalNoise" baseFrequency="0.012 0.018" numOctaves="3" seed="7" result="noise">
-          <animate attributeName="baseFrequency" dur="18s" values="0.012 0.018;0.017 0.013;0.012 0.018"
-            repeatCount="indefinite" />
-        </feTurbulence>
-        <feDisplacementMap in="SourceGraphic" in2="noise" scale="18" xChannelSelector="R" yChannelSelector="G" />
-      </filter>
-
-      <linearGradient id="crest-steel" x1="0%" y1="0%" x2="100%" y2="100%">
-        <stop offset="0%" stop-color="#B7C0D6" />
-        <stop offset="50%" stop-color="#818CA6" />
-        <stop offset="100%" stop-color="#4A5469" />
-      </linearGradient>
-
-      <linearGradient id="crest-flame" x1="0%" y1="100%" x2="100%" y2="0%">
-        <stop offset="0%" stop-color="#297355" />
-        <stop offset="60%" stop-color="#6DB566" />
-        <stop offset="100%" stop-color="#DDE663" />
-      </linearGradient>
-
-      <linearGradient id="crest-umber" x1="0%" y1="0%" x2="100%" y2="100%">
-        <stop offset="0%" stop-color="#A57352" />
-        <stop offset="100%" stop-color="#7D5439" />
-      </linearGradient>
-    </defs>
-  </svg>
-
   <!-- Liquid Ambient Backdrop Layer (Seen Refracted Through Glass Panels) -->
   <div class="liquid-backdrop" aria-hidden="true">
     <div class="liquid-orb orb-emerald"></div>
@@ -67,7 +37,7 @@
   <!-- Opening Intro Sequence: Fades Out Attached Artwork & Pops Up "VISE VERSE27" -->
   <div id="intro-overlay" class="intro-overlay" role="dialog" aria-label="VISE VERSE27 Opening">
     <div class="intro-image-wrap">
-      <img src="assets/doom-intro.jpg" alt="Arcane Sovereign Conclave" class="intro-image" />
+      <img src="assets/doom-intro.jpg" alt="Arcane Sovereign Conclave" class="intro-image" decoding="async" />
       <div class="intro-vignette" aria-hidden="true"></div>
     </div>
 
@@ -146,7 +116,7 @@
         <div class="hero-visual">
           <article class="monolith-card doom-card liquid-glass" data-flame-boost>
             <div class="doom-showcase">
-              <img src="assets/doom-hero.jpg" alt="Dr. Doom — VISE VERSE27" class="doom-card-img" />
+              <img src="assets/doom-hero.jpg" alt="Dr. Doom — VISE VERSE27" class="doom-card-img" decoding="async" />
               <div class="doom-card-vignette" aria-hidden="true"></div>
 
               <div class="doom-card-top">

@@ -117,61 +117,63 @@ select {
   z-index: 0;
   overflow: hidden;
   pointer-events: none;
+  contain: layout style paint;
 }
 
 .liquid-orb {
   position: absolute;
-  border-radius: 44% 56% 62% 38% / 48% 36% 64% 52%;
-  filter: blur(42px);
-  opacity: 0.54;
+  border-radius: 50%;
+  opacity: 0.65;
   will-change: transform;
+  transform: translate3d(0, 0, 0);
+  backface-visibility: hidden;
 }
 
 .orb-emerald {
-  width: 540px;
-  height: 540px;
-  top: -8%;
-  left: -6%;
-  background: radial-gradient(circle at 35% 35%, rgba(41, 115, 85, 0.85), rgba(30, 77, 63, 0.25));
-  animation: liquidFloatA 22s ease-in-out infinite;
+  width: 620px;
+  height: 620px;
+  top: -12%;
+  left: -10%;
+  background: radial-gradient(circle, rgba(41, 115, 85, 0.62) 0%, rgba(30, 77, 63, 0.22) 45%, transparent 72%);
+  animation: liquidFloatA 24s ease-in-out infinite;
 }
 
 .orb-pine {
-  width: 620px;
-  height: 580px;
-  bottom: -14%;
-  left: 22%;
-  background: radial-gradient(circle at 50% 50%, rgba(30, 77, 63, 0.9), rgba(41, 115, 85, 0.2));
-  animation: liquidFloatB 28s ease-in-out infinite;
+  width: 680px;
+  height: 640px;
+  bottom: -18%;
+  left: 18%;
+  background: radial-gradient(circle, rgba(30, 77, 63, 0.72) 0%, rgba(41, 115, 85, 0.18) 46%, transparent 72%);
+  animation: liquidFloatB 30s ease-in-out infinite;
 }
 
 .orb-steel {
-  width: 460px;
-  height: 460px;
-  top: 12%;
-  right: -6%;
-  background: radial-gradient(circle at 40% 40%, rgba(129, 140, 166, 0.55), rgba(30, 77, 63, 0.1));
-  animation: liquidFloatB 25s ease-in-out infinite reverse;
+  width: 540px;
+  height: 540px;
+  top: 8%;
+  right: -10%;
+  background: radial-gradient(circle, rgba(129, 140, 166, 0.38) 0%, rgba(30, 77, 63, 0.1) 46%, transparent 72%);
+  animation: liquidFloatB 27s ease-in-out infinite reverse;
 }
 
 .orb-chartreuse {
-  width: 340px;
-  height: 340px;
-  top: 42%;
-  left: 44%;
-  opacity: 0.26;
-  background: radial-gradient(circle at 50% 50%, rgba(221, 230, 99, 0.72), rgba(41, 115, 85, 0.08));
-  animation: liquidFloatA 19s ease-in-out infinite reverse;
+  width: 420px;
+  height: 420px;
+  top: 38%;
+  left: 40%;
+  opacity: 0.34;
+  background: radial-gradient(circle, rgba(221, 230, 99, 0.42) 0%, rgba(41, 115, 85, 0.1) 42%, transparent 70%);
+  animation: liquidFloatA 21s ease-in-out infinite reverse;
 }
 
 .orb-umber {
-  width: 440px;
-  height: 440px;
-  bottom: 4%;
-  right: 4%;
-  opacity: 0.42;
-  background: radial-gradient(circle at 40% 40%, rgba(125, 84, 57, 0.82), rgba(30, 77, 63, 0.1));
-  animation: liquidFloatA 26s ease-in-out infinite;
+  width: 520px;
+  height: 520px;
+  bottom: 0%;
+  right: 0%;
+  opacity: 0.48;
+  background: radial-gradient(circle, rgba(125, 84, 57, 0.56) 0%, rgba(30, 77, 63, 0.12) 45%, transparent 72%);
+  animation: liquidFloatA 28s ease-in-out infinite;
 }
 
 .arcane-grid {
@@ -186,24 +188,22 @@ select {
   -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 40%, #000 30%, transparent 100%);
 }
 
-/* Under-glass flame light pool — refracts softly through frosted panels */
+/* Under-glass flame light pool — pure GPU radial gradient without blend-mode flicker */
 .flame-underlay {
   position: fixed;
-  width: 460px;
-  height: 460px;
+  width: 480px;
+  height: 480px;
   left: 0;
   top: 0;
   transform: translate3d(-50%, -50%, 0);
   border-radius: 50%;
   background: radial-gradient(
     circle,
-    rgba(221, 230, 99, 0.24) 0%,
-    rgba(41, 115, 85, 0.34) 36%,
-    rgba(30, 77, 63, 0.12) 64%,
-    transparent 78%
+    rgba(221, 230, 99, 0.16) 0%,
+    rgba(41, 115, 85, 0.24) 36%,
+    rgba(30, 77, 63, 0.08) 62%,
+    transparent 76%
   );
-  filter: blur(26px);
-  mix-blend-mode: screen;
   will-change: transform, opacity;
   pointer-events: none;
 }
@@ -220,27 +220,22 @@ select {
 
 @keyframes liquidFloatA {
   0%, 100% {
-    transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
-    border-radius: 44% 56% 62% 38% / 48% 36% 64% 52%;
+    transform: translate3d(0, 0, 0) scale(1);
   }
   33% {
-    transform: translate3d(55px, 35px, 0) rotate(12deg) scale(1.07);
-    border-radius: 58% 42% 40% 60% / 38% 58% 42% 62%;
+    transform: translate3d(44px, 28px, 0) scale(1.06);
   }
   66% {
-    transform: translate3d(-35px, 60px, 0) rotate(-9deg) scale(0.95);
-    border-radius: 36% 64% 54% 46% / 60% 42% 58% 40%;
+    transform: translate3d(-28px, 48px, 0) scale(0.96);
   }
 }
 
 @keyframes liquidFloatB {
   0%, 100% {
-    transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
-    border-radius: 54% 46% 38% 62% / 56% 40% 60% 44%;
+    transform: translate3d(0, 0, 0) scale(1);
   }
   50% {
-    transform: translate3d(-60px, -45px, 0) rotate(-14deg) scale(1.09);
-    border-radius: 40% 60% 64% 36% / 44% 62% 38% 56%;
+    transform: translate3d(-48px, -34px, 0) scale(1.07);
   }
 }
 
@@ -324,7 +319,8 @@ body.modal-open {
   place-items: center;
   background: #06120e;
   overflow: hidden;
-  transition: opacity 0.85s var(--ease-liquid), filter 0.85s ease;
+  will-change: opacity;
+  transition: opacity 0.75s var(--ease-liquid);
 }
 
 .intro-overlay[hidden] {
@@ -333,7 +329,6 @@ body.modal-open {
 
 .intro-overlay.is-exit {
   opacity: 0;
-  filter: blur(8px);
   pointer-events: none;
 }
 
@@ -342,18 +337,16 @@ body.modal-open {
   inset: 0;
   overflow: hidden;
   opacity: 1;
-  transform: scale(1);
-  filter: blur(0px);
+  transform: scale3d(1, 1, 1);
+  will-change: opacity, transform;
   transition:
-    opacity 1.15s cubic-bezier(0.4, 0, 0.2, 1),
-    transform 1.25s var(--ease-liquid),
-    filter 1.15s ease;
+    opacity 1.05s cubic-bezier(0.4, 0, 0.2, 1),
+    transform 1.15s var(--ease-liquid);
 }
 
 .intro-overlay.is-reveal .intro-image-wrap {
   opacity: 0;
-  transform: scale(1.08);
-  filter: blur(10px);
+  transform: scale3d(1.06, 1.06, 1);
 }
 
 .intro-image {
@@ -361,17 +354,16 @@ body.modal-open {
   height: 100%;
   object-fit: cover;
   object-position: center 20%;
-  animation: introImageDrift 2.6s ease-out forwards;
+  will-change: transform;
+  animation: introImageDrift 2.4s ease-out forwards;
 }
 
 @keyframes introImageDrift {
   0% {
-    transform: scale(1.07);
-    filter: brightness(0.95) contrast(1.06);
+    transform: scale3d(1.06, 1.06, 1);
   }
   100% {
-    transform: scale(1);
-    filter: brightness(1.02) contrast(1.08);
+    transform: scale3d(1, 1, 1);
   }
 }
 
@@ -391,38 +383,39 @@ body.modal-open {
   place-items: center;
   text-align: center;
   opacity: 0;
-  transform: scale(0.68) translateY(28px);
+  transform: translate3d(0, 24px, 0) scale3d(0.76, 0.76, 1);
+  will-change: opacity, transform;
   pointer-events: none;
   transition:
-    opacity 0.85s var(--ease-liquid) 0.25s,
-    transform 0.95s cubic-bezier(0.22, 1.32, 0.36, 1) 0.25s;
+    opacity 0.78s var(--ease-liquid) 0.2s,
+    transform 0.88s cubic-bezier(0.22, 1.24, 0.36, 1) 0.2s;
 }
 
 .intro-overlay.is-reveal .intro-title-stage {
   opacity: 1;
-  transform: scale(1) translateY(0);
+  transform: translate3d(0, 0, 0) scale3d(1, 1, 1);
 }
 
 .intro-glow-burst {
   position: absolute;
   width: min(620px, 92vw);
-  height: 260px;
+  height: 280px;
   border-radius: 50%;
   background: radial-gradient(
     circle,
-    rgba(221, 230, 99, 0.34) 0%,
-    rgba(41, 115, 85, 0.42) 45%,
-    transparent 74%
+    rgba(221, 230, 99, 0.26) 0%,
+    rgba(41, 115, 85, 0.32) 40%,
+    transparent 72%
   );
-  filter: blur(34px);
   opacity: 0;
-  transform: scale(0.6);
-  transition: opacity 0.9s ease 0.3s, transform 1s var(--ease-liquid) 0.3s;
+  transform: scale3d(0.7, 0.7, 1);
+  will-change: opacity, transform;
+  transition: opacity 0.85s ease 0.22s, transform 0.95s var(--ease-liquid) 0.22s;
 }
 
 .intro-overlay.is-reveal .intro-glow-burst {
   opacity: 1;
-  transform: scale(1.1);
+  transform: scale3d(1.12, 1.12, 1);
 }
 
 .intro-title-card {
@@ -1227,17 +1220,71 @@ main {
   }
 }
 
+/* Android / iOS & Touch GPU Stability Layer (Eliminates backdrop-filter tile flashing & lag) */
+@media (hover: none), (pointer: coarse), (max-width: 900px) {
+  .liquid-orb {
+    animation: none;
+    opacity: 0.42;
+  }
+
+  .arcane-grid {
+    display: none;
+  }
+
+  .flame-underlay {
+    display: none;
+  }
+
+  .liquid-glass {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background: linear-gradient(
+      142deg,
+      rgba(36, 98, 74, 0.56) 0%,
+      rgba(18, 52, 41, 0.62) 55%,
+      rgba(82, 94, 118, 0.38) 100%
+    );
+    box-shadow:
+      0 14px 36px rgba(4, 14, 11, 0.48),
+      inset 0 1px 0 rgba(239, 244, 238, 0.26),
+      inset 0 -1px 0 rgba(129, 140, 166, 0.16);
+    contain: layout style paint;
+  }
+
+  .liquid-glass::before,
+  .liquid-glass::after {
+    display: none;
+  }
+
+  .cta-glass,
+  .status-badge {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background: rgba(24, 65, 52, 0.74);
+  }
+
+  .modal-backdrop {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background: rgba(5, 14, 11, 0.88);
+  }
+
+  .title-silver,
+  .title-steel,
+  .title-accent,
+  .doom-card-title,
+  .intro-event-name {
+    filter: none;
+  }
+
+  .doom-card:hover .doom-card-img {
+    transform: none;
+    filter: none;
+  }
+}
+
 /* Mobile & Touch Optimization */
 @media (max-width: 640px) {
-  :root {
-    --glass-blur: blur(14px) saturate(145%);
-  }
-
-  .liquid-orb {
-    filter: blur(28px);
-    opacity: 0.44;
-  }
-
   .section-wrap {
     width: calc(100% - 26px);
     padding: 24px 0;

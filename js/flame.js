@@ -1,9 +1,8 @@
 /**
  * VISE VERSE27 — Smooth Glowing Liquid-Flame Aura Orb Tracker
- * Optimized for 60fps+ on mobile, tablet, laptop, and 4K big-screen displays:
- * - Zero layout-thrashing during pointermove (rect updates batched cleanly)
- * - Pauses RAF automatically when tab is hidden
- * - Adapts DPR cap on ultra-high-resolution screens
+ * - Desktop / Laptop (pointer: fine): Silky 60fps cursor tracking + under-glass sheen
+ * - Android / iOS (pointer: coarse): On-demand touch rendering at 1x DPR that sleeps
+ *   at 0% CPU/GPU when idle to prevent scrolling lag or screen flashing
  */
 (function () {
   "use strict";
@@ -14,11 +13,9 @@
   if (!canvas) return;
   const ctx = canvas.getContext("2d", { alpha: true });
 
-  const MODES = [
-    { name: "Sovereign", scale: 1.0, alpha: 1.0 }
-  ];
-
+  const MODES = [{ name: "Sovereign", scale: 1.0, alpha: 1.0 }];
   const modeIndex = 0;
+
   let dpr = 1;
   let width = window.innerWidth;
   let height = window.innerHeight;
@@ -30,8 +27,8 @@
     window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   let hasUserMoved = false;
-  let pointerInside = true;
-  let visibilityAlpha = 1;
+  let pointerInside = !isCoarsePointer;
+  let visibilityAlpha = isCoarsePointer ? 0 : 1;
   let dirtySpecular = false;
   let rafId = null;
 
@@ -61,9 +58,9 @@
     isCoarsePointer =
       window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
 
-    // Cap DPR smartly to keep fill-rate silky on 4K TVs & high-DPI mobile screens
     const rawDpr = window.devicePixelRatio || 1;
-    dpr = width >= 1920 ? Math.min(rawDpr, 1.5) : Math.min(rawDpr, 2);
+    // Use 1x DPR on coarse/mobile touchscreens for crisp soft glow with 4x lower fill cost
+    dpr = isCoarsePointer ? 1 : width >= 1920 ? Math.min(rawDpr, 1.5) : Math.min(rawDpr, 2);
 
     canvas.width = Math.floor(width * dpr);
     canvas.height = Math.floor(height * dpr);
@@ -84,6 +81,7 @@
   }
 
   function onPointerMove(e) {
+    if (e.pointerType === "touch") return;
     hasUserMoved = true;
     pointerInside = true;
     lastClient.x = e.clientX;
@@ -97,6 +95,7 @@
       e.target.closest &&
       e.target.closest("[data-flame-boost], a, button");
     hoverTarget = interactive ? 1 : 0;
+    startLoop();
   }
 
   function onScroll() {
@@ -105,18 +104,43 @@
     }
   }
 
-  function onTouchStartOrMove(e) {
-    if (!e.touches || !e.touches.length) return;
+  function onTouchStart(e) {
+    if (!e.touches || !e.touches.length || prefersReducedMotion) return;
+    const touch = e.touches[0];
     hasUserMoved = true;
     pointerInside = true;
-    const touch = e.touches[0];
-    lastClient.x = touch.clientX;
-    lastClient.y = touch.clientY;
     target.x = touch.clientX;
     target.y = touch.clientY;
+    head.x = touch.clientX;
+    head.y = touch.clientY;
+    tail.x = touch.clientX;
+    tail.y = touch.clientY;
+    ripples.push({
+      x: touch.clientX,
+      y: touch.clientY,
+      radius: 10,
+      maxRadius: 48,
+      alpha: 0.6
+    });
+    startLoop();
+  }
+
+  function onTouchMove(e) {
+    if (!e.touches || !e.touches.length || prefersReducedMotion) return;
+    const touch = e.touches[0];
+    hasUserMoved = true;
+    pointerInside = true;
+    target.x = touch.clientX;
+    target.y = touch.clientY;
+    startLoop();
+  }
+
+  function onTouchEnd() {
+    pointerInside = false;
   }
 
   function onPointerDown(e) {
+    if (e.pointerType === "touch") return;
     const mode = MODES[modeIndex];
     if (mode.scale <= 0 || prefersReducedMotion) return;
     hasUserMoved = true;
@@ -130,10 +154,11 @@
       maxRadius: 56 * mode.scale,
       alpha: 0.65
     });
+    startLoop();
   }
 
   function traceLiquidFlameShape(cx, cy, baseRadius, tiltX, tiltY, time, phaseShift, stretch) {
-    const steps = 24;
+    const steps = isCoarsePointer ? 18 : 24;
     const pts = new Array(steps);
 
     const moveMag = Math.hypot(tiltX, tiltY);
@@ -197,7 +222,7 @@
       updateGlassSpecular(lastClient.x, lastClient.y);
     }
 
-    if (!hasUserMoved) {
+    if (!hasUserMoved && !isCoarsePointer) {
       target.x = width * (width >= 980 ? 0.68 : 0.5) + Math.cos(time * 0.75) * 42;
       target.y = height * 0.42 + Math.sin(time * 1.05) * 26;
     }
@@ -225,10 +250,9 @@
     speedEnergy += (Math.min(1.6, lagSpeed / 26) - speedEnergy) * (1 - Math.exp(-8 * dt));
 
     const mode = MODES[modeIndex];
-    // Scale aura proportionally on big screens / TVs while keeping crisp on mobile
     const viewportFactor = width >= 2000 ? 1.28 : width <= 640 ? 0.85 : 1.0;
 
-    if (underlay) {
+    if (underlay && !isCoarsePointer) {
       if (mode.scale <= 0 || visibilityAlpha < 0.02) {
         underlay.style.opacity = "0";
       } else {
@@ -303,17 +327,19 @@
       ctx.fillStyle = coreGrad;
       ctx.fill();
 
-      wispCooldown -= dt;
-      if ((lagSpeed > 4 || Math.random() < 0.14) && wispCooldown <= 0 && wisps.length < 8) {
-        wispCooldown = 0.06;
-        wisps.push({
-          x: head.x + (Math.random() - 0.5) * 12,
-          y: head.y + (Math.random() - 0.5) * 10,
-          vx: -lagX * 0.04 + (Math.random() - 0.5) * 14,
-          vy: -24 - Math.random() * 24 - lagY * 0.04,
-          radius: (3.2 + Math.random() * 3.8) * scale,
-          life: 1
-        });
+      if (pointerInside) {
+        wispCooldown -= dt;
+        if ((lagSpeed > 4 || (!isCoarsePointer && Math.random() < 0.14)) && wispCooldown <= 0 && wisps.length < 8) {
+          wispCooldown = 0.06;
+          wisps.push({
+            x: head.x + (Math.random() - 0.5) * 12,
+            y: head.y + (Math.random() - 0.5) * 10,
+            vx: -lagX * 0.04 + (Math.random() - 0.5) * 14,
+            vy: -24 - Math.random() * 24 - lagY * 0.04,
+            radius: (3.2 + Math.random() * 3.8) * scale,
+            life: 1
+          });
+        }
       }
 
       for (let i = wisps.length - 1; i >= 0; i--) {
@@ -352,6 +378,31 @@
       }
 
       ctx.restore();
+    } else if (ripples.length > 0) {
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+      for (let i = ripples.length - 1; i >= 0; i--) {
+        const rp = ripples[i];
+        rp.radius += (rp.maxRadius - rp.radius) * (1 - Math.exp(-9 * dt));
+        rp.alpha -= dt * 1.65;
+        if (rp.alpha <= 0.02) {
+          ripples.splice(i, 1);
+          continue;
+        }
+        ctx.strokeStyle = "rgba(221, 230, 99, " + (rp.alpha * 0.7).toFixed(3) + ")";
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.arc(rp.x, rp.y, rp.radius, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    // On touchscreens, sleep at 0% CPU/GPU once fadeout & ripples complete
+    if (isCoarsePointer && !pointerInside && visibilityAlpha <= 0.02 && wisps.length === 0 && ripples.length === 0) {
+      ctx.clearRect(0, 0, width, height);
+      rafId = null;
+      return;
     }
 
     rafId = requestAnimationFrame(tick);
@@ -368,23 +419,30 @@
     refreshGlassCards();
     window.addEventListener("resize", resize, { passive: true });
     window.addEventListener("pointermove", onPointerMove, { passive: true });
-    window.addEventListener("touchstart", onTouchStartOrMove, { passive: true });
-    window.addEventListener("touchmove", onTouchStartOrMove, { passive: true });
+    window.addEventListener("touchstart", onTouchStart, { passive: true });
+    window.addEventListener("touchmove", onTouchMove, { passive: true });
+    window.addEventListener("touchend", onTouchEnd, { passive: true });
+    window.addEventListener("touchcancel", onTouchEnd, { passive: true });
     window.addEventListener("pointerdown", onPointerDown, { passive: true });
     window.addEventListener("scroll", onScroll, { passive: true });
     document.addEventListener("mouseleave", function () {
       if (hasUserMoved) pointerInside = false;
     });
     document.addEventListener("mouseenter", function () {
-      pointerInside = true;
+      if (!isCoarsePointer) {
+        pointerInside = true;
+        startLoop();
+      }
     });
     document.addEventListener("visibilitychange", function () {
-      if (!document.hidden) startLoop();
+      if (!document.hidden && !isCoarsePointer) startLoop();
     });
 
     window.addEventListener("sovereign:rendered", refreshGlassCards);
 
-    startLoop();
+    if (!isCoarsePointer) {
+      startLoop();
+    }
   }
 
   if (document.readyState === "loading") {

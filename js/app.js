@@ -1,52 +1,48 @@
 /**
- * VISE VERSE27 — First Page Opening Intro, Replay & Palette Copy
+ * VISE VERSE27 — First Page Opening Intro & Replay
  */
 (function () {
   "use strict";
 
   const introOverlay = document.getElementById("intro-overlay");
+  const introImage = introOverlay ? introOverlay.querySelector(".intro-image") : null;
   const skipIntroBtn = document.getElementById("skip-intro-btn");
   const replayIntroBtn = document.getElementById("replay-intro-btn");
-  const toastEl = document.getElementById("toast");
 
-  let toastTimer = null;
   let revealTimer = null;
   let exitTimer = null;
   let hideTimer = null;
+  let fallbackTimer = null;
   let introFinished = false;
+
+  function clearIntroTimers() {
+    clearTimeout(revealTimer);
+    clearTimeout(exitTimer);
+    clearTimeout(hideTimer);
+    clearTimeout(fallbackTimer);
+  }
 
   function finishIntro() {
     if (!introOverlay || introFinished) return;
     introFinished = true;
-    clearTimeout(revealTimer);
-    clearTimeout(exitTimer);
-    clearTimeout(hideTimer);
+    clearIntroTimers();
     introOverlay.classList.add("is-reveal", "is-exit");
     document.body.classList.remove("intro-lock");
     hideTimer = setTimeout(function () {
       introOverlay.hidden = true;
-    }, 860);
+    }, 780);
   }
 
-  function runIntroSequence() {
-    if (!introOverlay) return;
-
-    clearTimeout(revealTimer);
-    clearTimeout(exitTimer);
-    clearTimeout(hideTimer);
-    introFinished = false;
-
-    introOverlay.hidden = false;
-    introOverlay.classList.remove("is-reveal", "is-exit");
-    void introOverlay.offsetWidth;
-    document.body.classList.add("intro-lock");
+  function scheduleTimers() {
+    if (introFinished) return;
+    clearIntroTimers();
 
     const prefersReduced =
       window.matchMedia &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    const revealDelay = prefersReduced ? 450 : 1350;
-    const exitDelay = prefersReduced ? 1700 : 3450;
+    const revealDelay = prefersReduced ? 350 : 1250;
+    const exitDelay = prefersReduced ? 1500 : 3250;
 
     revealTimer = setTimeout(function () {
       if (!introFinished) introOverlay.classList.add("is-reveal");
@@ -55,14 +51,33 @@
     exitTimer = setTimeout(finishIntro, exitDelay);
   }
 
-  function showToast(message) {
-    if (!toastEl) return;
-    toastEl.textContent = message;
-    toastEl.hidden = false;
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(function () {
-      toastEl.hidden = true;
-    }, 2600);
+  function runIntroSequence() {
+    if (!introOverlay) return;
+
+    clearIntroTimers();
+    introFinished = false;
+
+    introOverlay.hidden = false;
+    introOverlay.classList.remove("is-reveal", "is-exit");
+    void introOverlay.offsetWidth;
+    document.body.classList.add("intro-lock");
+
+    if (!introImage || introImage.complete) {
+      scheduleTimers();
+      return;
+    }
+
+    let started = false;
+    function startOnce() {
+      if (started || introFinished) return;
+      started = true;
+      scheduleTimers();
+    }
+
+    introImage.addEventListener("load", startOnce, { once: true });
+    introImage.addEventListener("error", startOnce, { once: true });
+    // Safety fallback if network stalls on slow mobile data
+    fallbackTimer = setTimeout(startOnce, 1200);
   }
 
   function bindEvents() {
