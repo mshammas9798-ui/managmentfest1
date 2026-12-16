@@ -1,7 +1,9 @@
 /**
- * SOVEREIGN '26 — Smooth Glowing Liquid-Flame Aura Orb Tracker
- * Tracks cursor motion smoothly with spring-damped physics, velocity-reactive
- * flame bending, organic liquid Bezier morphing, and under-glass light pooling.
+ * VISE VERSE27 — Smooth Glowing Liquid-Flame Aura Orb Tracker
+ * Optimized for 60fps+ on mobile, tablet, laptop, and 4K big-screen displays:
+ * - Zero layout-thrashing during pointermove (rect updates batched cleanly)
+ * - Pauses RAF automatically when tab is hidden
+ * - Adapts DPR cap on ultra-high-resolution screens
  */
 (function () {
   "use strict";
@@ -10,37 +12,29 @@
   const underlay = document.getElementById("flame-underlay");
 
   if (!canvas) return;
-  const ctx = canvas.getContext("2d");
-
-  const PALETTE = {
-    emerald: "#297355",
-    pine: "#1E4D3F",
-    steel: "#818CA6",
-    chartreuse: "#DDE663",
-    umber: "#7D5439",
-    coreSpark: "#F7FBC9"
-  };
+  const ctx = canvas.getContext("2d", { alpha: true });
 
   const MODES = [
-    { name: "Sovereign", scale: 1.0, alpha: 1.0 },
-    { name: "Overdrive", scale: 1.32, alpha: 1.15 },
-    { name: "Subtle", scale: 0.72, alpha: 0.72 },
-    { name: "Off", scale: 0.0, alpha: 0.0 }
+    { name: "Sovereign", scale: 1.0, alpha: 1.0 }
   ];
 
-  let modeIndex = 0;
-  let dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const modeIndex = 0;
+  let dpr = 1;
   let width = window.innerWidth;
   let height = window.innerHeight;
+  let isCoarsePointer =
+    window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
 
   const prefersReducedMotion =
     window.matchMedia &&
     window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  // Pointer & trailing spring states
   let hasUserMoved = false;
   let pointerInside = true;
   let visibilityAlpha = 1;
+  let dirtySpecular = false;
+  let rafId = null;
+
   const lastClient = { x: width * 0.68, y: height * 0.42 };
   const target = { x: width * 0.68, y: height * 0.42 };
   const head = { x: target.x, y: target.y };
@@ -51,12 +45,10 @@
   let hoverTarget = 0;
   let speedEnergy = 0;
 
-  // Soft liquid-fire wake droplets & click ripples
   const wisps = [];
   const ripples = [];
   let wispCooldown = 0;
 
-  // Cached glass cards for specular cursor sheen
   let glassCards = [];
 
   function refreshGlassCards() {
@@ -64,9 +56,15 @@
   }
 
   function resize() {
-    dpr = Math.min(window.devicePixelRatio || 1, 2);
     width = window.innerWidth;
     height = window.innerHeight;
+    isCoarsePointer =
+      window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
+
+    // Cap DPR smartly to keep fill-rate silky on 4K TVs & high-DPI mobile screens
+    const rawDpr = window.devicePixelRatio || 1;
+    dpr = width >= 1920 ? Math.min(rawDpr, 1.5) : Math.min(rawDpr, 2);
+
     canvas.width = Math.floor(width * dpr);
     canvas.height = Math.floor(height * dpr);
     canvas.style.width = width + "px";
@@ -75,15 +73,13 @@
   }
 
   function updateGlassSpecular(clientX, clientY) {
+    if (isCoarsePointer || !glassCards.length) return;
     for (let i = 0; i < glassCards.length; i++) {
       const el = glassCards[i];
       const rect = el.getBoundingClientRect();
-      // Only update cards reasonably near the viewport
-      if (rect.bottom < -120 || rect.top > height + 120) continue;
-      const rx = clientX - rect.left;
-      const ry = clientY - rect.top;
-      el.style.setProperty("--mx", rx.toFixed(1) + "px");
-      el.style.setProperty("--my", ry.toFixed(1) + "px");
+      if (rect.bottom < -100 || rect.top > height + 100) continue;
+      el.style.setProperty("--mx", (clientX - rect.left).toFixed(1) + "px");
+      el.style.setProperty("--my", (clientY - rect.top).toFixed(1) + "px");
     }
   }
 
@@ -94,59 +90,56 @@
     lastClient.y = e.clientY;
     target.x = e.clientX;
     target.y = e.clientY;
-    updateGlassSpecular(e.clientX, e.clientY);
+    dirtySpecular = true;
 
     const interactive =
       e.target &&
       e.target.closest &&
-      e.target.closest("[data-flame-boost], a, button, .event-card, .pass-card");
+      e.target.closest("[data-flame-boost], a, button");
     hoverTarget = interactive ? 1 : 0;
   }
 
   function onScroll() {
-    if (hasUserMoved) {
-      updateGlassSpecular(lastClient.x, lastClient.y);
+    if (hasUserMoved && !isCoarsePointer) {
+      dirtySpecular = true;
     }
   }
 
-  function onTouchMove(e) {
+  function onTouchStartOrMove(e) {
     if (!e.touches || !e.touches.length) return;
     hasUserMoved = true;
+    pointerInside = true;
     const touch = e.touches[0];
+    lastClient.x = touch.clientX;
+    lastClient.y = touch.clientY;
     target.x = touch.clientX;
     target.y = touch.clientY;
-    updateGlassSpecular(touch.clientX, touch.clientY);
   }
 
   function onPointerDown(e) {
     const mode = MODES[modeIndex];
-    if (mode.scale <= 0) return;
+    if (mode.scale <= 0 || prefersReducedMotion) return;
     hasUserMoved = true;
+    pointerInside = true;
     target.x = e.clientX;
     target.y = e.clientY;
     ripples.push({
-      x: head.x,
-      y: head.y,
+      x: e.clientX,
+      y: e.clientY,
       radius: 10,
       maxRadius: 56 * mode.scale,
       alpha: 0.65
     });
   }
 
-  /**
-   * Draws an organic, smoothly undulating liquid flame orb silhouette using
-   * harmonic sine modulation and closed quadratic Bezier curves.
-   */
   function traceLiquidFlameShape(cx, cy, baseRadius, tiltX, tiltY, time, phaseShift, stretch) {
-    const steps = 28;
+    const steps = 24;
     const pts = new Array(steps);
 
-    // Direction opposite velocity creates natural trailing flame tip
     const moveMag = Math.hypot(tiltX, tiltY);
     const dirX = moveMag > 0.5 ? -tiltX / moveMag : 0;
     const dirY = moveMag > 0.5 ? -tiltY / moveMag : -1;
 
-    // Blend resting upward buoyancy with velocity trailing vector
     const flowWeight = Math.min(1, moveMag / 24);
     const tipX = dirX * flowWeight;
     const tipY = -1 * (1 - flowWeight * 0.72) + dirY * flowWeight * 0.72;
@@ -156,15 +149,11 @@
       const cosA = Math.cos(angle);
       const sinA = Math.sin(angle);
 
-      // Alignment with flame plume direction
       const align = cosA * tipX + sinA * tipY;
       const plumeBoost = Math.max(0, align);
       const plumeFactor = Math.pow(plumeBoost, 2.1) * (0.48 + stretch * 0.65);
-
-      // Gentle sideways compression near crown for teardrop silhouette
       const waistPinch = align > 0.25 ? -0.1 * Math.sin(align * Math.PI) : 0;
 
-      // Smooth harmonic liquid fire ripples
       const wave =
         Math.sin(angle * 3 - time * 3.1 + phaseShift) * 0.08 +
         Math.cos(angle * 2 + time * 2.2 + phaseShift * 1.4) * 0.065 +
@@ -194,17 +183,25 @@
   let lastTime = performance.now();
 
   function tick(now) {
+    if (document.hidden) {
+      rafId = null;
+      return;
+    }
+
     const dt = Math.min(0.05, (now - lastTime) / 1000);
     lastTime = now;
     const time = now * 0.001;
 
-    // Gentle ambient idle drift near Sovereign Crest before first user move
+    if (dirtySpecular) {
+      dirtySpecular = false;
+      updateGlassSpecular(lastClient.x, lastClient.y);
+    }
+
     if (!hasUserMoved) {
-      target.x = width * 0.68 + Math.cos(time * 0.75) * 42;
+      target.x = width * (width >= 980 ? 0.68 : 0.5) + Math.cos(time * 0.75) * 42;
       target.y = height * 0.42 + Math.sin(time * 1.05) * 26;
     }
 
-    // Frame-rate independent exponential smoothing
     const headEase = 1 - Math.exp(-13.5 * dt);
     const tailEase = 1 - Math.exp(-6.2 * dt);
     const underlayEase = 1 - Math.exp(-8.0 * dt);
@@ -228,13 +225,14 @@
     speedEnergy += (Math.min(1.6, lagSpeed / 26) - speedEnergy) * (1 - Math.exp(-8 * dt));
 
     const mode = MODES[modeIndex];
+    // Scale aura proportionally on big screens / TVs while keeping crisp on mobile
+    const viewportFactor = width >= 2000 ? 1.28 : width <= 640 ? 0.85 : 1.0;
 
-    // Update under-glass ambient light pool
     if (underlay) {
       if (mode.scale <= 0 || visibilityAlpha < 0.02) {
         underlay.style.opacity = "0";
       } else {
-        const uScale = (1 + hoverBoost * 0.16 + speedEnergy * 0.12) * mode.scale;
+        const uScale = (1 + hoverBoost * 0.16 + speedEnergy * 0.12) * mode.scale * viewportFactor;
         underlay.style.opacity = String(Math.min(1, mode.alpha * 0.92 * visibilityAlpha));
         underlay.style.transform =
           "translate3d(" +
@@ -253,10 +251,9 @@
       ctx.save();
       ctx.globalCompositeOperation = "lighter";
 
-      const scale = mode.scale * (1 + hoverBoost * 0.24);
+      const scale = mode.scale * viewportFactor * (1 + hoverBoost * 0.24);
       const alphaMul = mode.alpha * visibilityAlpha;
 
-      // 1. Soft Outer Emerald Aura Halo (smoothly trails slightly toward tail)
       const haloX = head.x - lagX * 0.28;
       const haloY = head.y - lagY * 0.28 - 4;
       const haloRadius = (58 + speedEnergy * 16) * scale;
@@ -269,7 +266,6 @@
       ctx.arc(haloX, haloY, haloRadius, 0, Math.PI * 2);
       ctx.fill();
 
-      // 2. Main Morphing Liquid Emerald Flame Body
       const bodyRadius = (23 + speedEnergy * 4) * scale;
       const bodyX = head.x - lagX * 0.1;
       const bodyY = head.y - lagY * 0.1;
@@ -290,7 +286,6 @@
       ctx.fillStyle = bodyGrad;
       ctx.fill();
 
-      // 3. Inner Luminous Chartreuse Flame Tongue
       const coreRadius = (12.5 + hoverBoost * 2.5) * scale;
       traceLiquidFlameShape(head.x, head.y, coreRadius, lagX, lagY, time * 1.18, 1.9, speedEnergy * 0.8);
 
@@ -308,10 +303,9 @@
       ctx.fillStyle = coreGrad;
       ctx.fill();
 
-      // 4. Delicate Rising Liquid Flame Wisps inside the wake
       wispCooldown -= dt;
-      if ((lagSpeed > 4 || Math.random() < 0.14) && wispCooldown <= 0 && wisps.length < 10) {
-        wispCooldown = 0.055;
+      if ((lagSpeed > 4 || Math.random() < 0.14) && wispCooldown <= 0 && wisps.length < 8) {
+        wispCooldown = 0.06;
         wisps.push({
           x: head.x + (Math.random() - 0.5) * 12,
           y: head.y + (Math.random() - 0.5) * 10,
@@ -342,7 +336,6 @@
         ctx.fill();
       }
 
-      // 5. Click Liquid Shockwave Ripples
       for (let i = ripples.length - 1; i >= 0; i--) {
         const rp = ripples[i];
         rp.radius += (rp.maxRadius - rp.radius) * (1 - Math.exp(-9 * dt));
@@ -361,15 +354,22 @@
       ctx.restore();
     }
 
-    requestAnimationFrame(tick);
+    rafId = requestAnimationFrame(tick);
+  }
+
+  function startLoop() {
+    if (rafId !== null || document.hidden) return;
+    lastTime = performance.now();
+    rafId = requestAnimationFrame(tick);
   }
 
   function init() {
     resize();
     refreshGlassCards();
-    window.addEventListener("resize", resize);
+    window.addEventListener("resize", resize, { passive: true });
     window.addEventListener("pointermove", onPointerMove, { passive: true });
-    window.addEventListener("touchmove", onTouchMove, { passive: true });
+    window.addEventListener("touchstart", onTouchStartOrMove, { passive: true });
+    window.addEventListener("touchmove", onTouchStartOrMove, { passive: true });
     window.addEventListener("pointerdown", onPointerDown, { passive: true });
     window.addEventListener("scroll", onScroll, { passive: true });
     document.addEventListener("mouseleave", function () {
@@ -378,11 +378,13 @@
     document.addEventListener("mouseenter", function () {
       pointerInside = true;
     });
+    document.addEventListener("visibilitychange", function () {
+      if (!document.hidden) startLoop();
+    });
 
-    // Re-scan dynamically injected glass cards once DOM settles
     window.addEventListener("sovereign:rendered", refreshGlassCards);
 
-    requestAnimationFrame(tick);
+    startLoop();
   }
 
   if (document.readyState === "loading") {

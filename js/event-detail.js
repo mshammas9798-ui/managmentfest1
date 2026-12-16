@@ -1,9 +1,10 @@
 /**
- * VISE VERSE27 — Single Event Detail & Applicant Registration Modal
+ * VISE VERSE27 — Single Event Detail & WhatsApp Applicant Registration Modal
  */
 (function () {
   "use strict";
 
+  const WHATSAPP_NUMBER = "919847258924"; // +91 9847258924
   const events = window.VISE_EVENTS || [];
   if (!events.length) return;
 
@@ -31,6 +32,7 @@
   const regEventName = document.getElementById("reg-event-name");
   const regConfirmMsg = document.getElementById("reg-confirm-msg");
   const regTicketId = document.getElementById("reg-ticket-id");
+  const waDirectLink = document.getElementById("wa-direct-link");
   const doneRegisterBtn = document.getElementById("done-register");
   const toastEl = document.getElementById("toast");
 
@@ -43,7 +45,13 @@
     clearTimeout(toastTimer);
     toastTimer = setTimeout(function () {
       toastEl.hidden = true;
-    }, 2800);
+    }, 3000);
+  }
+
+  function escapeHtml(text) {
+    const div = document.createElement("div");
+    div.textContent = text;
+    return div.innerHTML;
   }
 
   function populateEvent() {
@@ -88,24 +96,33 @@
     window.dispatchEvent(new Event("sovereign:rendered"));
   }
 
-  function escapeHtml(text) {
-    const div = document.createElement("div");
-    div.textContent = text;
-    return div.innerHTML;
-  }
-
   function openModal() {
     if (!registerModal) return;
     if (registerFormWrap) registerFormWrap.hidden = false;
     if (registerSuccess) registerSuccess.hidden = true;
     registerModal.hidden = false;
     registerModal.setAttribute("aria-hidden", "false");
+    document.body.classList.add("modal-open");
   }
 
   function closeModal() {
     if (!registerModal) return;
     registerModal.hidden = true;
     registerModal.setAttribute("aria-hidden", "true");
+    document.body.classList.remove("modal-open");
+  }
+
+  function buildWhatsAppUrl(details) {
+    const lines = [
+      "*VISE VERSE27 — MANAGMENT FEST REGISTRATION*",
+      "*Event:* " + details.eventName,
+      "*Reg ID:* " + details.code,
+      "*Name:* " + details.name,
+      "*Mob No.:* " + details.mobile,
+      "*Department:* " + details.department,
+      "*Year:* " + details.year
+    ];
+    return "https://wa.me/" + WHATSAPP_NUMBER + "?text=" + encodeURIComponent(lines.join("\n"));
   }
 
   function bindModalEvents() {
@@ -136,7 +153,7 @@
         e.preventDefault();
         const fd = new FormData(registerForm);
         const name = String(fd.get("name") || "").trim();
-        const mobile = String(fd.get("mobile") || "").replace(/[^\d+]/g, "").trim();
+        const mobileRaw = String(fd.get("mobile") || "").replace(/[^\d+]/g, "").trim();
         const department = String(fd.get("department") || "").trim();
         const year = String(fd.get("year") || "").trim();
 
@@ -144,7 +161,7 @@
           showToast("Please enter applicant NAME.");
           return;
         }
-        if (mobile.replace(/\D/g, "").length < 10) {
+        if (mobileRaw.replace(/\D/g, "").length < 10) {
           showToast("Enter a valid 10-digit MOBILE NUMBER.");
           return;
         }
@@ -158,6 +175,15 @@
         }
 
         const code = "VV27-" + currentEvent.number + "-" + Math.floor(100 + Math.random() * 900);
+        const waUrl = buildWhatsAppUrl({
+          eventName: currentEvent.name,
+          code: code,
+          name: name,
+          mobile: mobileRaw,
+          department: department,
+          year: year
+        });
+
         if (regTicketId) regTicketId.textContent = code;
         if (regConfirmMsg) {
           regConfirmMsg.textContent =
@@ -167,15 +193,25 @@
             ", " +
             year +
             " • Mob: " +
-            mobile +
-            ") registered for " +
+            mobileRaw +
+            ") — opening WhatsApp (+91 9847258924) for " +
             currentEvent.name +
             ".";
         }
+        if (waDirectLink) {
+          waDirectLink.setAttribute("href", waUrl);
+        }
+
         if (registerFormWrap) registerFormWrap.hidden = true;
         if (registerSuccess) registerSuccess.hidden = false;
         registerForm.reset();
-        showToast("Registered for " + currentEvent.name + " (" + code + ")");
+
+        const popup = window.open(waUrl, "_blank", "noopener,noreferrer");
+        if (!popup) {
+          showToast("Tap 'Send Details on WhatsApp' to complete sending.");
+        } else {
+          showToast("Redirecting to WhatsApp (+91 9847258924)...");
+        }
       });
     }
   }
